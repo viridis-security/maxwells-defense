@@ -5,6 +5,17 @@
 Notable changes are grouped by version and change type. The 0.x API may change
 between releases; review the upgrade notes before changing an exact version pin.
 
+## [Unreleased] - Intelligence Bound security v1
+
+### Added
+
+- `BitBudgetDifficultyOracle`, `BitLedger`, `ChargingNonceStore`, `break_even` and `ledger_context_id` for metered information egress, opt-in through the middleware's `bit_budget=` argument. Challenge responses then carry `X-Viridis-Price`. See [docs/integration.md](docs/integration.md#4a-metered-information-egress-bit-budget-python-opt-in).
+- Vendored claims registry (`ib_claims.json`) and honest-claims lint (`scripts/claims_lint.py`), checked by `python/tests/test_claims_registry.py`.
+
+### Changed
+
+- Three negated sentences reworded to avoid the banned word "guaranteed"; meaning unchanged.
+
 ## [0.2.0] - Unreleased
 
 Prepared for **0.2.0**; release date pending. These are source changes since the

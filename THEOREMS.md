@@ -32,7 +32,7 @@ asymmetric_defense_property (d : DefenseProfile) (E_atk : ℝ) :
 
 This **assumes** the physical dissipation asymmetry; it does not derive it from SHA-256, Landauer's principle, or measured hardware. It is an external modeling assertion, not a foundational axiom such as classical choice. As written, it quantifies over arbitrary `E_atk` without a defense-validity premise, so it must not be treated as a validated physical model. The four corollaries below instead reason from explicit premises.
 
-The PoW literature motivates requiring computational effort before access; the random-oracle argument above bounds classical hash queries. Neither cited result supplies the missing bridge from hash queries to `N · M · k_B · T · ln 2` joules for this deployment. In particular, `2^d` expected hashes per fresh solution is not a demonstrated physical amplification factor `M`, a per-bit energy measurement, or a claim that the defender operates at the Landauer floor.
+The PoW literature motivates requiring computational effort before access; the random-oracle argument above bounds classical hash queries. Neither cited result supplies the missing bridge from hash queries to `N · M · k_B · T · ln 2` joules for this deployment; that reading rests on the Intelligence Bound conjecture. In particular, `2^d` expected hashes per fresh solution is not a demonstrated physical amplification factor `M`, a per-bit energy measurement, or a claim that the defender operates at the Landauer floor.
 
 ### What the conditional corollaries say
 
@@ -45,7 +45,7 @@ The exact [Lean declarations](docs/artifacts/t-ib-09/statement.lean) and [saved 
 | T-IB-09c `capture_cost_amplified` | `E_atk_capture ≥ N · M · kT · ln 2`, `N ≥ 0`, and profile bounds | `E_atk_capture ≥ N · kT · ln 2` |
 | T-IB-09d `attack_irrational_threshold` | `M > V / (kT · ln 2)`, `kT > 0`, and profile bounds | `M · kT · ln 2 > V` |
 
-The first three assume the amplified cost bound and derive a weaker bound. The fourth rearranges an inequality; interpreting it as an economic threshold additionally requires comparable units, a supported energy-to-value model, and deployment evidence. They do not establish the load-bearing thermodynamic claim or guaranteed unprofitability. The saved summary's reference to standard Lean axioms concerns these conditional arithmetic statements only.
+The first three assume the amplified cost bound and derive a weaker bound. The fourth rearranges an inequality; interpreting it as an economic threshold additionally requires comparable units, a supported energy-to-value model, and deployment evidence. They do not establish the load-bearing thermodynamic claim or that any attack is unprofitable. The saved summary's reference to standard Lean axioms concerns these conditional arithmetic statements only.
 
 **Future work:** A separate model could formalize the random-oracle query bound and explicitly justify any deployment-specific energy conversion. That work, fresh checking, and completion of T-IB-02 are outside this change.
 
