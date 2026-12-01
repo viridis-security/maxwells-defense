@@ -8,7 +8,8 @@ package descriptions, tool descriptions, receipt templates, docstrings):
      the registry status is ``derived``, or ``conditional`` with the word
      "conditional" in that sentence. Ids missing from the registry fail;
   2. uses a banned phrase anywhere: "thermodynamically irrational",
-     "guaranteed", "Landauer-verified", "physical minimum";
+     "energetically irrational", "guaranteed", "Landauer-verified",
+     "physical minimum", "dissipate(s) energy";
   3. mentions joules without the conjecture label in the same sentence.
 
 Usage:  python -m viridis_mcp_client.claims_lint --registry ib_claims.json PATH...
@@ -31,7 +32,8 @@ VERIFY_RE = re.compile(
     r"aristotle[- ]verified|formally[- ]verified|\bverified\b|\bproven\b|\bproved\b|✅\s*proved",
     re.IGNORECASE,
 )
-BANNED = ("thermodynamically irrational", "guaranteed", "landauer-verified", "physical minimum")
+BANNED = ("thermodynamically irrational", "energetically irrational", "guaranteed",
+          "landauer-verified", "physical minimum", "dissipate energy", "dissipates energy")
 BANNED_RE = re.compile("|".join(r"\b" + re.escape(b) + r"\b" for b in BANNED), re.IGNORECASE)
 JOULE_RE = re.compile(r"\bjoules?\b", re.IGNORECASE)
 

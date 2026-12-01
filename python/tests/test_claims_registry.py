@@ -17,7 +17,7 @@ LINT = ROOT / "scripts" / "claims_lint.py"
 # Pinned to viridis-security/mcp-services-sdk registry v2 (fix/ib-lemma-1-canon). See scripts/VENDORED.md.
 PINNED = {
     REGISTRY: "fddaddb39a80067776a3a2691da099f5d6c67259927e0dd200c8ebf1d54ec478",
-    LINT: "016b52492161d535268605ddb2869e979cb2eecccbbc32e43d8ef0c2b3c5d332",
+    LINT: "0100a063b2e0e45305d81cc999f4aa1ddc557d596f7149d0fcaf01d2dc0b7d5d",
 }
 
 
