@@ -123,7 +123,7 @@ def test_price_fields_and_header():
     assert p == {
         "difficulty": 12, "expected_hashes": 4096, "bits_per_call": 16,
         "hashes_per_bit": 256.0, "free_bits_left": 65536, "units": "hashes/bit",
-        "bits_units": "bits", "backed_by": ["RO-HASH", "IB-L1"],
+        "bits_units": "bits", "backed_by": ["RO-HASH", "SHANNON-COUNT"],
     }
     assert o.price_header("ctx") == "d=12; hashes-per-bit=256; free-bits-left=65536"
 

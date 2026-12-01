@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "ib_claims.json"
 LINT = ROOT / "scripts" / "claims_lint.py"
 
-# Pinned to viridis-security/mcp-services-sdk feat/ib-security-v1. See scripts/VENDORED.md.
+# Pinned to viridis-security/mcp-services-sdk registry v2 (fix/ib-lemma-1-canon). See scripts/VENDORED.md.
 PINNED = {
-    REGISTRY: "c9716aaba42a8c51d2d989e419873d5f97f844c2cd9d9a3d701a630a948faaab",
+    REGISTRY: "fddaddb39a80067776a3a2691da099f5d6c67259927e0dd200c8ebf1d54ec478",
     LINT: "016b52492161d535268605ddb2869e979cb2eecccbbc32e43d8ef0c2b3c5d332",
 }
 

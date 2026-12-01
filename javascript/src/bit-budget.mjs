@@ -5,7 +5,7 @@
 //   d = min(dMax, dBase + ceil(log2(bits / freeBits)))   otherwise
 //
 // Information is counted in bits (Shannon counting bound of the tool's
-// output, IB Lemma 1, derived). Cost is expected SHA-256 hashes, 2^d, under a
+// output, derived). Cost is expected SHA-256 hashes, 2^d, under a
 // random-oracle model. Joules appear only as an optional estimate labelled
 // with the Intelligence Bound conjecture and are never used for gating.
 //
@@ -153,7 +153,7 @@ export class BitBudgetDifficultyOracle {
             free_bits_left: Math.max(0, cfg.freeBits - extracted),
             units: "hashes/bit",
             bits_units: "bits",
-            backed_by: ["RO-HASH", "IB-L1"],
+            backed_by: ["RO-HASH", "SHANNON-COUNT"],
         };
         if (cfg.joulesPerHash !== null) {
             out.energy_estimate = {
