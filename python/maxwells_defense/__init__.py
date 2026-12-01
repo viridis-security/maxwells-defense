@@ -14,6 +14,15 @@ Reference SDK:
 github.com/viridis-security/mcp-services-sdk/tree/main/services/maxwell/reference
 """
 
+from .bit_budget import (
+    BitBudgetConfig,
+    BitBudgetDifficultyOracle,
+    BitLedger,
+    ChargingNonceStore,
+    break_even,
+    difficulty_for,
+    ledger_context_id,
+)
 from .core import (
     Challenge,
     DifficultyOracle,
@@ -38,7 +47,11 @@ from .nonce_stores import InMemoryNonceStore, RedisNonceStore
 
 __version__ = "0.2.0"
 __all__ = [
+    "BitBudgetConfig",
+    "BitBudgetDifficultyOracle",
+    "BitLedger",
     "Challenge",
+    "ChargingNonceStore",
     "DifficultyOracle",
     "ExpiredChallenge",
     "FailedAttemptDifficultyOracle",
@@ -54,7 +67,10 @@ __all__ = [
     "Solution",
     "StaticDifficultyOracle",
     "__version__",
+    "break_even",
+    "difficulty_for",
     "issue_challenge",
+    "ledger_context_id",
     "solve_challenge",
     "verify_solution",
 ]

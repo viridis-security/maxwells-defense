@@ -21,6 +21,13 @@ import json
 import typing as _t
 from types import MappingProxyType
 
+from .bit_budget import (
+    PRICE_HEADER,
+    BitBudgetDifficultyOracle,
+    ChargingNonceStore,
+    IdentityResolver,
+    ledger_context_id,
+)
 from .core import (
     Challenge,
     DifficultyOracle,
@@ -131,6 +138,54 @@ def _has_solution_headers(headers: _t.Mapping[str, str]) -> bool:
     )
 
 
+def _select_oracle(
+    difficulty_oracle: DifficultyOracle | None,
+    bit_budget: BitBudgetDifficultyOracle | None,
+) -> DifficultyOracle:
+    if bit_budget is not None and difficulty_oracle is not None:
+        raise ValueError("pass either difficulty_oracle or bit_budget, not both")
+    if bit_budget is not None:
+        return bit_budget
+    return difficulty_oracle or StaticDifficultyOracle(18)
+
+
+def _attach_ledger_context(mw, signals: dict[str, _t.Any], headers) -> None:
+    """Bit-budget only: context = verified x402 payer, else verified API key, else IP /24."""
+    if mw.bit_budget is None:
+        return
+    payer = api_key = None
+    if mw.identity_resolver is not None:
+        payer, api_key = mw.identity_resolver(
+            MappingProxyType(dict(headers)), signals["remote_addr"]
+        )
+    signals["ledger_context"] = ledger_context_id(
+        payer_address=payer, api_key=api_key, client_ip=signals["remote_addr"]
+    )
+
+
+def _verify_store(mw, signals: _t.Mapping[str, _t.Any]) -> NonceStore:
+    if mw.bit_budget is None:
+        return mw.nonce_store
+    return ChargingNonceStore(
+        mw.nonce_store,
+        mw.bit_budget.ledger,
+        signals["ledger_context"],
+        mw.bit_budget.config.bits_per_call,
+    )
+
+
+def _price_header(mw, signals: _t.Mapping[str, _t.Any]) -> str | None:
+    if mw.bit_budget is None:
+        return None
+    return mw.bit_budget.price_header(signals["ledger_context"])
+
+
+def _price_body(mw, signals: _t.Mapping[str, _t.Any]) -> dict[str, _t.Any]:
+    if mw.bit_budget is None:
+        return {}
+    return {"price": mw.bit_budget.price(signals["ledger_context"])}
+
+
 # ---------------------------------------------------------------------------
 # FastAPI / Starlette
 # ---------------------------------------------------------------------------
@@ -167,6 +222,8 @@ class FastAPIMaxwellMiddleware:
         retry_after_seconds: int = 1,
         context_factory: ContextFactory | None = None,
         failure_history: FailedAttemptHistory | None = None,
+        bit_budget: BitBudgetDifficultyOracle | None = None,
+        identity_resolver: IdentityResolver | None = None,
     ) -> None:
         if not server_secret:
             raise ValueError("server_secret must be non-empty")
@@ -174,7 +231,9 @@ class FastAPIMaxwellMiddleware:
         _validate_http_options(challenge_status_code, retry_after_seconds)
         self.app = app
         self.server_secret = server_secret
-        self.difficulty_oracle = difficulty_oracle or StaticDifficultyOracle(18)
+        self.difficulty_oracle = _select_oracle(difficulty_oracle, bit_budget)
+        self.bit_budget = bit_budget
+        self.identity_resolver = identity_resolver
         self.protect_path_prefix = protect_path_prefix
         self.ttl_seconds = ttl_seconds
         self.challenge_status_code = challenge_status_code
@@ -214,6 +273,7 @@ class FastAPIMaxwellMiddleware:
             self.context_factory,
             self.failure_history,
         )
+        _attach_ledger_context(self, signals, headers)
 
         parsed = _extract_solution_and_challenge(headers)
         if parsed is None:
@@ -229,7 +289,7 @@ class FastAPIMaxwellMiddleware:
                 challenge=challenge,
                 solution=solution,
                 expected_context_id=context_id,
-                nonce_store=self.nonce_store,
+                nonce_store=_verify_store(self, signals),
             )
         except MaxwellError as e:
             if not isinstance(e, NonceStoreUnavailable):
@@ -264,6 +324,7 @@ class FastAPIMaxwellMiddleware:
                 "error": error or "maxwell_challenge_required",
                 "challenge": challenge.to_dict(),
                 "spec": "https://github.com/viridis-security/maxwells-defense",
+                **_price_body(self, signals),
             }
         ).encode("utf-8")
         headers = [
@@ -275,6 +336,9 @@ class FastAPIMaxwellMiddleware:
             ),
             (b"content-length", str(len(body)).encode()),
         ]
+        price = _price_header(self, signals)
+        if price is not None:
+            headers.append((PRICE_HEADER.lower().encode(), price.encode()))
         if self.challenge_status_code == 429:
             headers.append((b"retry-after", str(self.retry_after_seconds).encode()))
         await send(
@@ -308,6 +372,8 @@ class WSGIMaxwellMiddleware:
         retry_after_seconds: int = 1,
         context_factory: ContextFactory | None = None,
         failure_history: FailedAttemptHistory | None = None,
+        bit_budget: BitBudgetDifficultyOracle | None = None,
+        identity_resolver: IdentityResolver | None = None,
     ) -> None:
         if not server_secret:
             raise ValueError("server_secret must be non-empty")
@@ -315,7 +381,9 @@ class WSGIMaxwellMiddleware:
         _validate_http_options(challenge_status_code, retry_after_seconds)
         self.app = app
         self.server_secret = server_secret
-        self.difficulty_oracle = difficulty_oracle or StaticDifficultyOracle(18)
+        self.difficulty_oracle = _select_oracle(difficulty_oracle, bit_budget)
+        self.bit_budget = bit_budget
+        self.identity_resolver = identity_resolver
         self.protect_path_prefix = protect_path_prefix
         self.ttl_seconds = ttl_seconds
         self.challenge_status_code = challenge_status_code
@@ -348,6 +416,7 @@ class WSGIMaxwellMiddleware:
             self.context_factory,
             self.failure_history,
         )
+        _attach_ledger_context(self, signals, headers)
 
         parsed = _extract_solution_and_challenge(headers)
         if parsed is None:
@@ -361,7 +430,7 @@ class WSGIMaxwellMiddleware:
                 challenge=challenge,
                 solution=solution,
                 expected_context_id=context_id,
-                nonce_store=self.nonce_store,
+                nonce_store=_verify_store(self, signals),
             )
         except MaxwellError as e:
             if not isinstance(e, NonceStoreUnavailable):
@@ -396,6 +465,7 @@ class WSGIMaxwellMiddleware:
                 "error": error or "maxwell_challenge_required",
                 "challenge": challenge.to_dict(),
                 "spec": "https://github.com/viridis-security/maxwells-defense",
+                **_price_body(self, signals),
             }
         ).encode("utf-8")
         headers = [
@@ -404,6 +474,9 @@ class WSGIMaxwellMiddleware:
             (CHALLENGE_HEADER, json.dumps(challenge.to_dict())),
             ("Content-Length", str(len(body))),
         ]
+        price = _price_header(self, signals)
+        if price is not None:
+            headers.append((PRICE_HEADER, price))
         if self.challenge_status_code == 429:
             headers.append(("Retry-After", str(self.retry_after_seconds)))
         status = (

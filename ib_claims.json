@@ -1,0 +1,135 @@
+{
+  "registry_version": 1,
+  "description": "Single source of truth for every theorem/claim id Viridis Security names in code, docs, receipts and site copy. Anything that names a theorem must read its status from here. Statuses: derived | conditional | classical-model | stub | conjecture | derived-negative.",
+  "canon_commit_note": "canon_commit is null where the viridis-canon commit was not available to the build that wrote this file; fill it from viridis-canon, never by guessing.",
+  "claims": [
+    {
+      "id": "IB-L1",
+      "title": "IB Lemma 1: Shannon counting bound on information per call",
+      "status": "derived",
+      "premises": [
+        "A tool output ranges over a finite set S of valid outputs",
+        "Information extracted per call is at most log2 |S| bits (Shannon counting)"
+      ],
+      "lean_ref": null,
+      "canon_commit": null
+    },
+    {
+      "id": "RO-HASH",
+      "title": "Expected SHA-256 search cost 2^d for d leading zero bits",
+      "status": "classical-model",
+      "premises": [
+        "SHA-256 modelled as a random oracle (classical argument, not mechanised in Lean)",
+        "Each query succeeds independently with probability 2^-d"
+      ],
+      "lean_ref": null,
+      "canon_commit": null
+    },
+    {
+      "id": "IB-T1",
+      "title": "IB Theorem 1: Intelligence Bound under an assumed Landauer premise",
+      "status": "conditional",
+      "premises": [
+        "Landauer premise assumed: irreversible erasure costs at least kB*T*ln 2 per bit",
+        "The physical bound itself is a conjecture (see IB-CONJ)"
+      ],
+      "lean_ref": null,
+      "canon_commit": null
+    },
+    {
+      "id": "IB-CONJ",
+      "title": "Intelligence Bound (physical energy bound on information acquisition)",
+      "status": "conjecture",
+      "premises": [
+        "Conjecture: dI/dt <= P*D/(kB*T*ln 2) holds as a physical law for intelligent systems",
+        "Joule figures derived from it are estimates, not a physical floor"
+      ],
+      "lean_ref": null,
+      "canon_commit": null
+    },
+    {
+      "id": "CANON-REVERSIBLE-NO-BOUND",
+      "title": "reversible_regime_imposes_no_bound",
+      "status": "derived-negative",
+      "premises": [
+        "In the reversible regime the model imposes no energy bound",
+        "Consequence: no physical energy floor may be claimed from the model"
+      ],
+      "lean_ref": null,
+      "canon_commit": null
+    },
+    {
+      "id": "T-IB-09a",
+      "title": "attacker_per_request_bound",
+      "status": "conditional",
+      "premises": [
+        "Hypothesis E_atk >= M * E_legit with M >= 1 and E_legit > 0 (assumed, not derived)",
+        "Source declares one external axiom (asymmetric_defense_property) that this corollary does not use"
+      ],
+      "lean_ref": "https://github.com/viridis-security/maxwells-defense/blob/e564f40c5cff2c58c5739a4b00d3933720b6278b/docs/artifacts/t-ib-09/statement.lean#L80",
+      "lean_sha256": "b3b1b7358d955449b24b7d9a643d4d0f0ac7606ae3af577a2554a213efece365",
+      "canon_commit": null
+    },
+    {
+      "id": "T-IB-09b",
+      "title": "campaign_cost_asymmetric",
+      "status": "conditional",
+      "premises": [
+        "Hypothesis E_atk_campaign >= n * M * E_legit with nonnegative n and profile bounds (assumed)",
+        "Source declares one external axiom (asymmetric_defense_property) that this corollary does not use"
+      ],
+      "lean_ref": "https://github.com/viridis-security/maxwells-defense/blob/e564f40c5cff2c58c5739a4b00d3933720b6278b/docs/artifacts/t-ib-09/statement.lean#L90",
+      "lean_sha256": "b3b1b7358d955449b24b7d9a643d4d0f0ac7606ae3af577a2554a213efece365",
+      "canon_commit": null
+    },
+    {
+      "id": "T-IB-09c",
+      "title": "capture_cost_amplified",
+      "status": "conditional",
+      "premises": [
+        "Hypothesis E_atk_capture >= N * M * kT * ln 2 with N >= 0 and profile bounds (assumed)",
+        "Source declares one external axiom (asymmetric_defense_property) that this corollary does not use"
+      ],
+      "lean_ref": "https://github.com/viridis-security/maxwells-defense/blob/e564f40c5cff2c58c5739a4b00d3933720b6278b/docs/artifacts/t-ib-09/statement.lean#L104",
+      "lean_sha256": "b3b1b7358d955449b24b7d9a643d4d0f0ac7606ae3af577a2554a213efece365",
+      "canon_commit": null
+    },
+    {
+      "id": "T-IB-09d",
+      "title": "attack_irrational_threshold",
+      "status": "conditional",
+      "premises": [
+        "Hypothesis M > V / (kT * ln 2) with kT > 0 and profile bounds (assumed)",
+        "Inequality rearrangement only; economic reading needs comparable units and an energy-to-cost conversion",
+        "Source declares one external axiom (asymmetric_defense_property) that this corollary does not use"
+      ],
+      "lean_ref": "https://github.com/viridis-security/maxwells-defense/blob/e564f40c5cff2c58c5739a4b00d3933720b6278b/docs/artifacts/t-ib-09/statement.lean#L121",
+      "lean_sha256": "b3b1b7358d955449b24b7d9a643d4d0f0ac7606ae3af577a2554a213efece365",
+      "canon_commit": null
+    },
+    {
+      "id": "T-IB-01",
+      "title": "Attribution Conservation",
+      "status": "stub",
+      "premises": ["Lean stub only; no checked proof"],
+      "lean_ref": null,
+      "canon_commit": null
+    },
+    {
+      "id": "T-IB-02",
+      "title": "Adversarial Landauer Inequality",
+      "status": "stub",
+      "premises": ["Lean stub only; no checked proof"],
+      "lean_ref": null,
+      "canon_commit": null
+    },
+    {
+      "id": "T-IB-06",
+      "title": "Detection Lower Bound",
+      "status": "stub",
+      "premises": ["Lean stub only; no checked proof"],
+      "lean_ref": null,
+      "canon_commit": null
+    }
+  ]
+}

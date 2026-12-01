@@ -116,6 +116,30 @@ History is local to one middleware instance/process unless the application injec
 
 See [Python signals tests](../python/tests/test_signals.py) and [Express signals tests](../javascript/tests/signals.test.mjs) for binding, spoofed-header, retention, expiry, saturation, and error-path checks.
 
+## 4a. Metered information egress (bit budget, Python, opt-in)
+
+`BitBudgetDifficultyOracle` prices access by the information a caller has extracted. Each accepted call charges the tool's `bits_per_call` (a Shannon counting bound from its output schema, IB Lemma 1, derived) to a ledger context. Difficulty stays at `d_base` until the context passes `free_bits` in the current window, then rises one bit per doubling, capped at `d_max`. Cost is reported in expected SHA-256 hashes, `2^d`, under a random-oracle model.
+
+```python
+from maxwells_defense import BitBudgetConfig, BitBudgetDifficultyOracle
+from maxwells_defense.middleware import FastAPIMaxwellMiddleware
+
+budget = BitBudgetDifficultyOracle(BitBudgetConfig(bits_per_call=64))  # d_base 12, d_max 24,
+app.add_middleware(                                                     # 65536 free bits / 86400 s
+    FastAPIMaxwellMiddleware,
+    server_secret=SECRET,
+    bit_budget=budget,                 # replaces difficulty_oracle; pass one or the other
+    identity_resolver=resolve_verified_identity,  # optional, see below
+)
+```
+
+- Challenge responses carry `X-Viridis-Price: d=<d>; hashes-per-bit=<x>; free-bits-left=<n>` and a `price` object in the JSON body.
+- The charge happens inside the nonce consume, under one lock: a replay or a nonce-store failure charges nothing, and every accepted call is charged.
+- Ledger context precedence is x402 payer, then API key (stored hashed), then client IP /24 (IPv6: /48). `identity_resolver(headers, remote_addr) -> (payer, api_key)` must return only identities you have **verified** (settled payment, authenticated key). Unverified headers can be rotated to reset the free budget, so the default resolver uses the IP prefix only.
+- `BitLedger` is in-process. Several workers need a shared ledger (not included in this release) or per-worker budgets.
+- `joules_per_hash` (unset by default) adds an `energy_estimate` labelled "not a physical floor (Intelligence Bound conjecture)". It never affects difficulty.
+- `break_even(price, value_per_bit=V, usd_per_hash=h)` returns `break_even_flag = hashes_per_bit * h > V`, labelled conditional.
+
 ## 5. TTL
 
 Default TTL is 300 s (5 min). Shorter TTL reduces retained nonce state and increases challenge re-issuance for slow clients. Every protected request needs a fresh solution. For clients that solve immediately, 60 s is fine. For agent harnesses with offline processing, 600–1800 s.
