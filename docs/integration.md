@@ -118,7 +118,7 @@ See [Python signals tests](../python/tests/test_signals.py) and [Express signals
 
 ## 4a. Metered information egress (bit budget, Python, opt-in)
 
-`BitBudgetDifficultyOracle` prices access by the information a caller has extracted. Each accepted call charges the tool's `bits_per_call` (a Shannon counting bound from its output schema, IB Lemma 1, derived) to a ledger context. Difficulty stays at `d_base` until the context passes `free_bits` in the current window, then rises one bit per doubling, capped at `d_max`. Cost is reported in expected SHA-256 hashes, `2^d`, under a random-oracle model.
+`BitBudgetDifficultyOracle` prices access by the information a caller has extracted. Each accepted call charges the tool's `bits_per_call` (a Shannon counting bound from its output schema, derived) to a ledger context. Difficulty stays at `d_base` until the context passes `free_bits` in the current window, then rises one bit per doubling, capped at `d_max`. Cost is reported in expected SHA-256 hashes, `2^d`, under a random-oracle model.
 
 ```python
 from maxwells_defense import BitBudgetConfig, BitBudgetDifficultyOracle

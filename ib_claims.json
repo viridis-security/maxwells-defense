@@ -1,18 +1,30 @@
 {
-  "registry_version": 1,
+  "registry_version": 2,
   "description": "Single source of truth for every theorem/claim id Viridis Security names in code, docs, receipts and site copy. Anything that names a theorem must read its status from here. Statuses: derived | conditional | classical-model | stub | conjecture | derived-negative.",
   "canon_commit_note": "canon_commit is null where the viridis-canon commit was not available to the build that wrote this file; fill it from viridis-canon, never by guessing.",
   "claims": [
     {
-      "id": "IB-L1",
-      "title": "IB Lemma 1: Shannon counting bound on information per call",
+      "id": "SHANNON-COUNT",
+      "title": "Shannon counting bound: one output from a set S carries at most log2 |S| bits",
       "status": "derived",
       "premises": [
-        "A tool output ranges over a finite set S of valid outputs",
-        "Information extracted per call is at most log2 |S| bits (Shannon counting)"
+        "The tool output ranges over a finite set S of values valid under its output schema",
+        "Classical information theory (entropy is at most log2 of the support size); not mechanized in Lean here"
       ],
       "lean_ref": null,
       "canon_commit": null
+    },
+    {
+      "id": "IB-L1",
+      "title": "IB Lemma 1 (data-processing bound): information rate <= rho * B",
+      "status": "derived",
+      "premises": [
+        "Probability measure; observation bandwidth B and predictive richness rho finite (rho != top, B != top)",
+        "Derived in Lean as data_bound_lemma_conditional; reading the defined rates as a real learner's is an empirical hypothesis",
+        "Used here as: bits per minute <= calls per minute * bits per call"
+      ],
+      "lean_ref": "https://github.com/jdhart81/viridis-canon/blob/4cd9366a1be2f9b1e8fa77373e01316803dda8db/P0_IntelligenceBound/Current.lean#L386",
+      "canon_commit": "4cd9366a1be2f9b1e8fa77373e01316803dda8db"
     },
     {
       "id": "RO-HASH",
@@ -30,11 +42,11 @@
       "title": "IB Theorem 1: Intelligence Bound under an assumed Landauer premise",
       "status": "conditional",
       "premises": [
-        "Landauer premise assumed: irreversible erasure costs at least kB*T*ln 2 per bit",
+        "SatisfiesLandauerLimit assumed as a predicate (Landauer premise), B != top, rho <= 1",
         "The physical bound itself is a conjecture (see IB-CONJ)"
       ],
-      "lean_ref": null,
-      "canon_commit": null
+      "lean_ref": "https://github.com/jdhart81/viridis-canon/blob/4cd9366a1be2f9b1e8fa77373e01316803dda8db/P0_IntelligenceBound/Current.lean#L402",
+      "canon_commit": "4cd9366a1be2f9b1e8fa77373e01316803dda8db"
     },
     {
       "id": "IB-CONJ",
@@ -55,8 +67,8 @@
         "In the reversible regime the model imposes no energy bound",
         "Consequence: no physical energy floor may be claimed from the model"
       ],
-      "lean_ref": null,
-      "canon_commit": null
+      "lean_ref": "https://github.com/jdhart81/viridis-canon/blob/4cd9366a1be2f9b1e8fa77373e01316803dda8db/BoundedMemoryLearning.lean#L72",
+      "canon_commit": "4cd9366a1be2f9b1e8fa77373e01316803dda8db"
     },
     {
       "id": "T-IB-09a",
@@ -111,7 +123,9 @@
       "id": "T-IB-01",
       "title": "Attribution Conservation",
       "status": "stub",
-      "premises": ["Lean stub only; no checked proof"],
+      "premises": [
+        "Lean stub only; no checked proof"
+      ],
       "lean_ref": null,
       "canon_commit": null
     },
@@ -119,7 +133,9 @@
       "id": "T-IB-02",
       "title": "Adversarial Landauer Inequality",
       "status": "stub",
-      "premises": ["Lean stub only; no checked proof"],
+      "premises": [
+        "Lean stub only; no checked proof"
+      ],
       "lean_ref": null,
       "canon_commit": null
     },
@@ -127,7 +143,9 @@
       "id": "T-IB-06",
       "title": "Detection Lower Bound",
       "status": "stub",
-      "premises": ["Lean stub only; no checked proof"],
+      "premises": [
+        "Lean stub only; no checked proof"
+      ],
       "lean_ref": null,
       "canon_commit": null
     }

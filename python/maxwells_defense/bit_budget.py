@@ -8,7 +8,7 @@ leading-zero bit for each doubling of bits extracted, capped at ``d_max``:
     d = min(d_max, d_base + ceil(log2(bits / free_bits)))       otherwise
 
 Units (do not overclaim):
-  * information is counted in bits with Shannon counting bounds (IB-L1, derived);
+  * information is counted in bits with Shannon counting bounds (SHANNON-COUNT, derived);
   * cost is counted in expected SHA-256 hashes, 2^d, under a random-oracle
     model (RO-HASH, classical model, not Lean);
   * joules appear only as an optional estimate labelled with the Intelligence
@@ -194,7 +194,7 @@ class BitBudgetDifficultyOracle:
             "free_bits_left": max(0.0, cfg.free_bits - extracted),
             "units": "hashes/bit",
             "bits_units": "bits",
-            "backed_by": ["RO-HASH", "IB-L1"],
+            "backed_by": ["RO-HASH", "SHANNON-COUNT"],
         }
         if cfg.joules_per_hash is not None:
             out["energy_estimate"] = {
@@ -221,7 +221,7 @@ class BitBudgetDifficultyOracle:
                     "min(d_max, d_base + ceil(log2(bits / free_bits)))",
             "cost_units": "expected SHA-256 hashes (random-oracle model)",
             "units": "bits",
-            "backed_by": ["RO-HASH", "IB-L1"],
+            "backed_by": ["RO-HASH", "SHANNON-COUNT"],
         }
         if cfg.joules_per_hash is not None:
             out["joules_per_hash"] = cfg.joules_per_hash
