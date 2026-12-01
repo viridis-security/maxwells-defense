@@ -8,6 +8,7 @@
 
 import { createHmac, randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { performance } from "node:perf_hooks";
+import { ChargingNonceStore, PRICE_HEADER, ledgerContextId } from "./bit-budget.mjs";
 
 const PROVIDER_HEADER = "X-Maxwell-Provider";
 const PROVIDER_VALUE = "viridis-security.com";
@@ -369,7 +370,12 @@ export function maxwellsDefense(opts) {
         nonceStore = new InMemoryNonceStore({ maxTtlSeconds: ttlSeconds }),
         challengeStatusCode = 401,
         retryAfterSeconds = 1,
+        bitBudget, // optional BitBudgetDifficultyOracle (metered information egress)
+        identityResolver, // optional (req) => { payerAddress, apiKey }: VERIFIED identities only
     } = opts || {};
+    if (bitBudget && difficultyOracle) {
+        throw new Error("maxwellsDefense: pass either difficultyOracle or bitBudget, not both");
+    }
     if (!Buffer.isBuffer(serverSecret) || serverSecret.length === 0) {
         throw new Error("maxwellsDefense: serverSecret must be a non-empty Buffer");
     }
@@ -396,14 +402,27 @@ export function maxwellsDefense(opts) {
             throw new Error("contextFactory must return a nonempty string");
         }
         Object.assign(signals, failureHistory.snapshot(contextId, signals.remote_addr));
+        if (bitBudget) {
+            const ident = identityResolver ? (identityResolver(req) || {}) : {};
+            signals.ledger_context = ledgerContextId({
+                payerAddress: ident.payerAddress, apiKey: ident.apiKey, clientIp: signals.remote_addr,
+            });
+        }
+        const chosenDifficulty = () => (bitBudget
+            ? bitBudget.difficulty(req, signals)
+            : difficultyOracle ? difficultyOracle(req, Object.freeze({ ...signals })) : difficulty);
         const reject = (error, countFailure) => {
             if (countFailure) {
                 Object.assign(signals, failureHistory.recordFailure(contextId, signals.remote_addr));
             }
             return sendChallenge(res, {
                 serverSecret, contextId,
-                difficulty: difficultyOracle ? difficultyOracle(req, Object.freeze({ ...signals })) : difficulty,
+                difficulty: chosenDifficulty(),
                 ttlSeconds, challengeStatusCode, retryAfterSeconds, error,
+                price: bitBudget ? {
+                    header: bitBudget.priceHeader(signals.ledger_context),
+                    body: bitBudget.price(signals.ledger_context),
+                } : null,
             });
         };
 
@@ -434,7 +453,10 @@ export function maxwellsDefense(opts) {
                     challenge,
                     solution,
                     expectedContextId: contextId,
-                    nonceStore,
+                    nonceStore: bitBudget
+                        ? new ChargingNonceStore(nonceStore, bitBudget.ledger,
+                            signals.ledger_context, bitBudget.config.bitsPerCall)
+                        : nonceStore,
                 });
             } catch (e) {
                 if (e instanceof NonceStoreUnavailable) return reject(e.message, false);
@@ -458,7 +480,7 @@ export function maxwellsDefense(opts) {
 
 function sendChallenge(res, {
     serverSecret, contextId, difficulty, ttlSeconds, error,
-    challengeStatusCode, retryAfterSeconds,
+    challengeStatusCode, retryAfterSeconds, price = null,
 }) {
     const challenge = issueChallenge({
         serverSecret,
@@ -472,9 +494,11 @@ function sendChallenge(res, {
         (character) => "\\u" + character.charCodeAt(0).toString(16).padStart(4, "0"));
     res.set("X-Maxwell-Challenge", challengeHeader);
     if (challengeStatusCode === 429) res.set("Retry-After", String(retryAfterSeconds));
+    if (price) res.set(PRICE_HEADER, price.header);
     res.status(challengeStatusCode).json({
         error: error || "maxwell_challenge_required",
         challenge,
         spec: "https://github.com/viridis-security/maxwells-defense",
+        ...(price ? { price: price.body } : {}),
     });
 }

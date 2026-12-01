@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/maxwell.mjs",
     "./express": "./src/maxwell-express.mjs",
+    "./bit-budget": "./src/bit-budget.mjs",
     "./package.json": "./package.json"
   },
   "files": [
@@ -17,7 +18,7 @@
     "THEOREMS.md"
   ],
   "scripts": {
-    "test": "node tests/interop.test.mjs && node tests/replay.test.mjs && node tests/http.test.mjs && node tests/signals.test.mjs && node tests/local-admission.test.mjs"
+    "test": "node tests/interop.test.mjs && node tests/replay.test.mjs && node tests/http.test.mjs && node tests/signals.test.mjs && node tests/local-admission.test.mjs && node tests/bit-budget.test.mjs"
   },
   "engines": {
     "node": ">=18"
