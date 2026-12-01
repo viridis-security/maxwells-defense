@@ -10,6 +10,7 @@ between releases; review the upgrade notes before changing an exact version pin.
 ### Added
 
 - `BitBudgetDifficultyOracle`, `BitLedger`, `ChargingNonceStore`, `break_even` and `ledger_context_id` for metered information egress, opt-in through the middleware's `bit_budget=` argument. Challenge responses then carry `X-Viridis-Price`. See [docs/integration.md](docs/integration.md#4a-metered-information-egress-bit-budget-python-opt-in).
+- JavaScript parity: `@viridis-security/maxwells-defense/bit-budget` and the Express `bitBudget` / `identityResolver` options, with the same schedule and `X-Viridis-Price` header.
 - Vendored claims registry (`ib_claims.json`) and honest-claims lint (`scripts/claims_lint.py`), checked by `python/tests/test_claims_registry.py`.
 
 ### Changed

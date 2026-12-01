@@ -140,6 +140,22 @@ app.add_middleware(                                                     # 65536 
 - `joules_per_hash` (unset by default) adds an `energy_estimate` labelled "not a physical floor (Intelligence Bound conjecture)". It never affects difficulty.
 - `break_even(price, value_per_bit=V, usd_per_hash=h)` returns `break_even_flag = hashes_per_bit * h > V`, labelled conditional.
 
+### Node (Express) equivalent
+
+```js
+import { maxwellsDefense } from "@viridis-security/maxwells-defense/express";
+import { BitBudgetDifficultyOracle, bitBudgetConfig } from "@viridis-security/maxwells-defense/bit-budget";
+
+const bitBudget = new BitBudgetDifficultyOracle(bitBudgetConfig({ bitsPerCall: 64 }));
+app.use("/api", maxwellsDefense({
+    serverSecret: Buffer.from(process.env.MAXWELL_SECRET, "hex"),
+    bitBudget,                                  // replaces difficultyOracle
+    identityResolver: (req) => verifiedIdentity(req),  // optional: { payerAddress, apiKey }, verified only
+}));
+```
+
+Same schedule, `X-Viridis-Price` header, context precedence and labels as the Python version. Synchronous nonce stores charge in the same turn as the consume; asynchronous stores (Redis) charge in the continuation that sees the successful consume.
+
 ## 5. TTL
 
 Default TTL is 300 s (5 min). Shorter TTL reduces retained nonce state and increases challenge re-issuance for slow clients. Every protected request needs a fresh solution. For clients that solve immediately, 60 s is fine. For agent harnesses with offline processing, 600–1800 s.
