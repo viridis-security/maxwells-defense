@@ -5,7 +5,7 @@ does not grant any right to use Viridis names, logos or certification marks.
 
 ## Marks
 
-Viridis LLC ("Viridis") claims these names as its marks, together with their logos and visual
+Viridis North LLC ("Viridis") claims these names as its marks, together with their logos and visual
 identity: **Viridis**, **Viridis Conservation**, **Viridis Security**, **ViridisOS**, **Viridis Canon**,
 **Viridis Agent Fleet**, **ProofLens**, **QuantaOptima**, **Verdigraph**, **VulnCanon**, **Signed Cliff
 Check**, and the certification phrase **Certified by ViridisOS**. This is a project policy. It does not
